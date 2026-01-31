@@ -1,0 +1,38 @@
+[project]
+name = "a2ui-starter-agent"
+version = "1.0.0"
+description = "A2UI Demo Agent - Python backend demonstrating the A2UI protocol with LLM integration"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "a2a-sdk>=0.3.0",
+    "click>=8.1.8",
+    "google-adk>=1.8.0",
+    "google-genai>=1.27.0",
+    "python-dotenv>=1.1.0",
+    "litellm",
+    "a2ui-agent",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["agent"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.uv.sources]
+a2ui-agent = { path = "../packages/a2ui-agent", editable = true }
+
+[[tool.uv.index]]
+url = "https://pypi.org/simple"
+default = true

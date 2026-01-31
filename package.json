@@ -1,0 +1,24 @@
+{
+  "name": "a2ui-angular-starter",
+  "version": "1.0.0",
+  "description": "A2UI Angular Starter - Full-stack demo showcasing the A2UI protocol with Angular frontend and Python agent backend",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -k -n \"AGENT,CLIENT\" -c \"magenta,blue\" \"npm run agent\" \"npm run client\"",
+    "client": "cd client && npm start",
+    "agent": "cd agent && uv run python -m agent",
+    "install:all": "cd client && npm install",
+    "build:client": "cd client && npm run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "keywords": [
+    "a2ui",
+    "angular",
+    "agent",
+    "llm",
+    "ui-protocol"
+  ],
+  "license": "Apache-2.0"
+}

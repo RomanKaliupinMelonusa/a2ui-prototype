@@ -1,0 +1,10 @@
+{
+  "/a2a": {
+    "target": "http://localhost:10002",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/a2a": "/"
+    }
+  }
+}

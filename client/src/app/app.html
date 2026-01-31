@@ -1,0 +1,81 @@
+<!--
+  A2UI Angular Starter - Root App Template
+
+  This template demonstrates the three states of the A2UI demo:
+
+  1. LOADING: Shows a spinner while the agent processes the request
+  2. INPUT: Initial state with a form for entering queries
+  3. SURFACES: Renders A2UI surfaces returned by the agent
+
+  The `<a2ui-surface>` component dynamically renders the UI based on
+  A2UI protocol messages from the Python agent backend.
+-->
+
+<!-- Loading State -->
+@if (client.isLoading()) {
+  <div class="loading-container">
+    <div class="spinner"></div>
+    <div class="loading-text">{{ loadingTextLines[loadingTextIndex()] }}</div>
+  </div>
+}
+
+<!-- Input State - Initial query form -->
+@else if (!hasData()) {
+  <div class="input-container">
+    <div class="hero">
+      <h1 class="title">A2UI Demo</h1>
+      <p class="subtitle">
+        Experience the Agent-to-UI protocol in action. Ask a question and watch
+        the agent generate a dynamic, interactive UI response.
+      </p>
+    </div>
+
+    <form class="query-form" (submit)="handleSubmit($event)">
+      <div class="input-group">
+        <input
+          required
+          value="Tell me about the A2UI framework"
+          autocomplete="off"
+          id="query"
+          name="query"
+          type="text"
+          placeholder="Ask the agent anything..."
+          [disabled]="client.isLoading()"
+        />
+        <button type="submit" class="submit-btn" [disabled]="client.isLoading()">
+          <span class="g-icon filled-heavy">send</span>
+        </button>
+      </div>
+
+      <div class="suggestions">
+        <p class="suggestions-label">Try asking:</p>
+        <ul class="suggestions-list">
+          <li>"What components are available?"</li>
+          <li>"Show me a demo card"</li>
+          <li>"Explain data binding"</li>
+        </ul>
+      </div>
+    </form>
+  </div>
+}
+
+<!-- Surface Rendering State - Shows A2UI surfaces from the agent -->
+@else {
+  <div class="surfaces-container">
+    <header class="surfaces-header">
+      <button class="back-btn" (click)="resetToInput()">
+        <span class="g-icon">arrow_back</span>
+        <span>New Query</span>
+      </button>
+      <h2 class="surfaces-title">Agent Response</h2>
+    </header>
+
+    <div class="surfaces">
+      @let surfaces = processor.getSurfaces();
+
+      @for (entry of surfaces; track $index) {
+        <a2ui-surface [surfaceId]="entry[0]" [surface]="entry[1]" />
+      }
+    </div>
+  </div>
+}
