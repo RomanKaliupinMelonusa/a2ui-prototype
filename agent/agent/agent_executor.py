@@ -115,6 +115,20 @@ class DemoAgentExecutor(AgentExecutor):
                 query = "ACTION: Show me all available A2UI components with examples"
             elif action == "show_data_binding":
                 query = "ACTION: Explain A2UI data binding with an example"
+            # Wikipedia actions
+            elif action == "search_wikipedia":
+                search_query = ctx.get("query", "")
+                query = f"WIKIPEDIA_SEARCH: Search Wikipedia for '{search_query}' and show the results"
+            elif action == "open_article":
+                article_title = ctx.get("title", "")
+                query = f"WIKIPEDIA_ARTICLE: Show the Wikipedia article summary for '{article_title}'"
+            elif action == "read_full_article":
+                article_title = ctx.get("title", "")
+                query = f"WIKIPEDIA_SECTIONS: Show the full Wikipedia article with sections for '{article_title}'"
+            elif action == "select_section":
+                section = ctx.get("section", "")
+                article = ctx.get("article", "")
+                query = f"WIKIPEDIA_SECTION: Show section '{section}' of the Wikipedia article '{article}'"
             else:
                 # Generic action handling
                 query = f"User triggered action: {action} with context: {ctx}"
@@ -223,6 +237,11 @@ class DemoAgentExecutor(AgentExecutor):
 
             except json.JSONDecodeError as e:
                 logger.error(f"Failed to parse A2UI JSON: {e}")
+                # Log the problematic area for debugging
+                if hasattr(e, 'pos') and e.pos:
+                    start = max(0, e.pos - 100)
+                    end = min(len(json_cleaned), e.pos + 100)
+                    logger.error(f"JSON error context: ...{json_cleaned[start:end]}...")
                 # Fall back to including the raw text
                 parts.append(Part(root=TextPart(text=json_string.strip())))
 

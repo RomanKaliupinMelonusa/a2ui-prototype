@@ -58,6 +58,7 @@ dependencies = [
     { name = "click" },
     { name = "google-adk" },
     { name = "google-genai" },
+    { name = "httpx" },
     { name = "litellm" },
     { name = "python-dotenv" },
 ]
@@ -75,6 +76,7 @@ requires-dist = [
     { name = "click", specifier = ">=8.1.8" },
     { name = "google-adk", specifier = ">=1.8.0" },
     { name = "google-genai", specifier = ">=1.27.0" },
+    { name = "httpx", specifier = ">=0.27.0" },
     { name = "litellm" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0.0" },
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.23.0" },

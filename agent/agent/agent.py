@@ -30,6 +30,11 @@ from google.genai import types
 
 from agent.prompts.system_prompt import get_text_prompt, get_ui_prompt
 from agent.tools.demo_tools import get_demo_info, get_component_catalog
+from agent.tools.wikipedia_tools import (
+    search_wikipedia,
+    get_article_summary,
+    get_article_sections,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -89,9 +94,15 @@ class DemoAgent:
         return LlmAgent(
             model=LiteLlm(model=model_name),
             name="a2ui_demo_agent",
-            description="A demo agent that explains A2UI and generates interactive UI responses",
+            description="A demo agent that explains A2UI, generates interactive UI responses, and can browse Wikipedia",
             instruction=instruction,
-            tools=[get_demo_info, get_component_catalog],
+            tools=[
+                get_demo_info,
+                get_component_catalog,
+                search_wikipedia,
+                get_article_summary,
+                get_article_sections,
+            ],
         )
 
     def get_processing_message(self) -> str:
