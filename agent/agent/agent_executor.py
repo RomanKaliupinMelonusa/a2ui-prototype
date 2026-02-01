@@ -15,6 +15,7 @@ The executor implements the A2A `AgentExecutor` interface, which the
 
 import json
 import logging
+import re
 
 from a2a.server.agent_execution import AgentExecutor, RequestContext
 from a2a.server.events import EventQueue
@@ -35,6 +36,53 @@ from a2ui.extension.a2ui_extension import create_a2ui_part, try_activate_a2ui_ex
 from agent.agent import DemoAgent
 
 logger = logging.getLogger(__name__)
+
+
+def _sanitize_json_string(json_str: str) -> str:
+    """
+    Sanitize a JSON string to fix common LLM generation issues.
+
+    Removes control characters that cause "Invalid control character" errors.
+    """
+    if not json_str:
+        return json_str
+
+    # Remove control characters (0x00-0x1F except valid JSON escapes, and 0x7F-0x9F)
+    # JSON only allows: \b \f \n \r \t inside strings, but raw control chars are invalid
+    # We need to be careful not to break valid escape sequences
+
+    # First, remove truly problematic control characters that appear raw (not escaped)
+    # These cause "Invalid control character" JSON parse errors
+    result = []
+    i = 0
+    while i < len(json_str):
+        char = json_str[i]
+        code = ord(char)
+
+        # Check for control characters
+        if code < 0x20 or (0x7f <= code <= 0x9f):
+            # Replace with space (or nothing for truly invisible ones)
+            if code in (0x09, 0x0a, 0x0d):  # tab, newline, carriage return - valid in JSON if escaped
+                # But if they appear raw inside a string value, they're invalid
+                # However, outside strings they might be formatting - replace with space
+                result.append(' ')
+            else:
+                # Other control chars - just remove
+                result.append(' ')
+        elif char == '\u2028' or char == '\u2029':
+            # Unicode line/paragraph separators - invalid in JSON strings
+            result.append(' ')
+        else:
+            result.append(char)
+        i += 1
+
+    sanitized = ''.join(result)
+
+    # Collapse multiple spaces (but be careful inside strings)
+    # This is a simple approach - just collapse obvious patterns
+    sanitized = re.sub(r'  +', ' ', sanitized)
+
+    return sanitized
 
 
 class DemoAgentExecutor(AgentExecutor):
@@ -118,13 +166,23 @@ class DemoAgentExecutor(AgentExecutor):
             # Wikipedia actions
             elif action == "search_wikipedia":
                 search_query = ctx.get("query", "")
-                query = f"WIKIPEDIA_SEARCH: Search Wikipedia for '{search_query}' and show the results"
+                query = f"WIKIPEDIA_SEARCH: Search Wikipedia for '{search_query}' and show the results as a list"
+            elif action == "view_alternative":
+                # User selected an alternative article from the relevance check
+                article_title = ctx.get("title", "")
+                query = f"WIKIPEDIA_ANSWER: Get a comprehensive answer about '{article_title}' using get_wikipedia_answer tool"
             elif action == "open_article":
+                # Legacy action - redirect to comprehensive answer
                 article_title = ctx.get("title", "")
-                query = f"WIKIPEDIA_ARTICLE: Show the Wikipedia article summary for '{article_title}'"
+                query = f"WIKIPEDIA_ANSWER: Get a comprehensive answer about '{article_title}' using get_wikipedia_answer tool"
             elif action == "read_full_article":
+                # Legacy action - redirect to comprehensive answer
                 article_title = ctx.get("title", "")
-                query = f"WIKIPEDIA_SECTIONS: Show the full Wikipedia article with sections for '{article_title}'"
+                query = f"WIKIPEDIA_ANSWER: Get a comprehensive answer about '{article_title}' using get_wikipedia_answer tool"
+            elif action == "open_external_link":
+                # External link action - just acknowledge
+                url = ctx.get("url", "")
+                query = f"The user wants to open an external link: {url}. Acknowledge and provide the link."
             elif action == "select_section":
                 section = ctx.get("section", "")
                 article = ctx.get("article", "")
@@ -204,6 +262,9 @@ class DemoAgentExecutor(AgentExecutor):
         logger.info("Parsing A2UI response with delimiter")
         text_content, json_string = content.split("---a2ui_JSON---", 1)
 
+        # Log the first 200 chars of JSON for debugging
+        logger.info(f"A2UI JSON preview (first 200 chars): {json_string.strip()[:200]}...")
+
         # Add text part if present
         if text_content.strip():
             parts.append(Part(root=TextPart(text=text_content.strip())))
@@ -223,6 +284,9 @@ class DemoAgentExecutor(AgentExecutor):
                 if not json_cleaned or json_cleaned == "[]":
                     logger.info("Empty A2UI JSON - no UI parts to add")
                     return parts
+
+                # Sanitize to fix control character issues from LLM output
+                json_cleaned = _sanitize_json_string(json_cleaned)
 
                 json_data = json.loads(json_cleaned)
 

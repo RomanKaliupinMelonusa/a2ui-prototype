@@ -10,6 +10,7 @@ from agent.tools.wikipedia_tools import (
     search_wikipedia,
     get_article_summary,
     get_article_sections,
+    get_wikipedia_answer,
 )
 
 __all__ = [
@@ -18,4 +19,5 @@ __all__ = [
     "search_wikipedia",
     "get_article_summary",
     "get_article_sections",
+    "get_wikipedia_answer",
 ]

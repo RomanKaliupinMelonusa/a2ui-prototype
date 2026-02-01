@@ -254,4 +254,132 @@ Here's the full article with sections!
 3. Use **Tabs** to organize article sections - create a tab for each major section
 4. Include navigation buttons: "Read Full Article", "Search Related", "Back to Search"
 5. Bind button `action.context` to data paths so the article title is passed to the next action
+
+### Example 7: Direct Wikipedia Answer with Executive Summary
+Use this template when answering a Wikipedia question directly. Shows LLM-synthesized answer first, then full article.
+
+```
+Here is the answer to your question based on Wikipedia!
+---a2ui_JSON---
+[
+  {"beginRendering": {"surfaceId": "wiki-answer", "root": "answer-column"}},
+  {"surfaceUpdate": {
+    "surfaceId": "wiki-answer",
+    "components": [
+      {"id": "answer-column", "component": {"Column": {"children": {"explicitList": ["answer-card", "divider", "full-article-card", "action-row"]}, "alignment": "stretch"}}},
+
+      {"id": "answer-card", "component": {"Card": {"child": "answer-content"}}},
+      {"id": "answer-content", "component": {"Row": {"children": {"explicitList": ["answer-image-col", "answer-text-col"]}, "alignment": "start"}}},
+      {"id": "answer-image-col", "component": {"Column": {"children": {"explicitList": ["answer-image"]}}}},
+      {"id": "answer-image", "component": {"Image": {"url": {"path": "/thumbnail"}, "usageHint": "mediumFeature", "fit": "cover"}}},
+      {"id": "answer-text-col", "component": {"Column": {"children": {"explicitList": ["answer-label", "executive-answer", "source-text"]}, "alignment": "stretch"}}},
+      {"id": "answer-label", "component": {"Text": {"usageHint": "h2", "text": {"literalString": "Quick Answer"}}}},
+      {"id": "executive-answer", "component": {"Text": {"text": {"path": "/executive_answer"}}}},
+      {"id": "source-text", "component": {"Text": {"usageHint": "caption", "text": {"path": "/source_label"}}}},
+
+      {"id": "divider", "component": {"Divider": {}}},
+
+      {"id": "full-article-card", "component": {"Card": {"child": "article-content"}}},
+      {"id": "article-content", "component": {"Column": {"children": {"explicitList": ["article-title", "article-desc", "article-tabs"]}, "alignment": "stretch"}}},
+      {"id": "article-title", "component": {"Text": {"usageHint": "h1", "text": {"path": "/title"}}}},
+      {"id": "article-desc", "component": {"Text": {"usageHint": "caption", "text": {"path": "/description"}}}},
+      {"id": "article-tabs", "component": {"Tabs": {"tabItems": [
+        {"title": {"path": "/sections/0/title"}, "child": "section-0"},
+        {"title": {"path": "/sections/1/title"}, "child": "section-1"},
+        {"title": {"path": "/sections/2/title"}, "child": "section-2"},
+        {"title": {"path": "/sections/3/title"}, "child": "section-3"}
+      ]}}},
+      {"id": "section-0", "component": {"Card": {"child": "section-0-text"}}},
+      {"id": "section-0-text", "component": {"Text": {"text": {"path": "/sections/0/content"}}}},
+      {"id": "section-1", "component": {"Card": {"child": "section-1-text"}}},
+      {"id": "section-1-text", "component": {"Text": {"text": {"path": "/sections/1/content"}}}},
+      {"id": "section-2", "component": {"Card": {"child": "section-2-text"}}},
+      {"id": "section-2-text", "component": {"Text": {"text": {"path": "/sections/2/content"}}}},
+      {"id": "section-3", "component": {"Card": {"child": "section-3-text"}}},
+      {"id": "section-3-text", "component": {"Text": {"text": {"path": "/sections/3/content"}}}},
+
+      {"id": "action-row", "component": {"Row": {"children": {"explicitList": ["search-related-btn", "view-wiki-btn"]}, "distribution": "spaceEvenly"}}},
+      {"id": "search-related-label", "component": {"Text": {"text": {"literalString": "Search Related"}}}},
+      {"id": "search-related-btn", "component": {"Button": {"child": "search-related-label", "action": {"name": "search_wikipedia", "context": [{"key": "query", "value": {"path": "/title"}}]}}}},
+      {"id": "view-wiki-label", "component": {"Text": {"text": {"literalString": "View on Wikipedia"}}}},
+      {"id": "view-wiki-btn", "component": {"Button": {"child": "view-wiki-label", "primary": true, "action": {"name": "open_external_link", "context": [{"key": "url", "value": {"path": "/page_url"}}]}}}}
+    ]
+  }},
+  {"dataModelUpdate": {
+    "surfaceId": "wiki-answer",
+    "path": "/",
+    "contents": [
+      {"key": "executive_answer", "valueString": "Albert Einstein was a German-born theoretical physicist who developed the theory of relativity, one of the two pillars of modern physics. His work is also known for its influence on the philosophy of science. He received the 1921 Nobel Prize in Physics for his discovery of the law of the photoelectric effect."},
+      {"key": "source_label", "valueString": "Source: Wikipedia - Albert Einstein"},
+      {"key": "title", "valueString": "Albert Einstein"},
+      {"key": "description", "valueString": "German-born theoretical physicist (1879-1955)"},
+      {"key": "thumbnail", "valueString": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Einstein_1921.jpg/440px-Einstein_1921.jpg"},
+      {"key": "page_url", "valueString": "https://en.wikipedia.org/wiki/Albert_Einstein"},
+      {"key": "sections", "valueMap": [
+        {"key": "0", "valueMap": [{"key": "title", "valueString": "Overview"}, {"key": "content", "valueString": "Albert Einstein was a German-born theoretical physicist who is widely held to be one of the greatest and most influential scientists of all time..."}]},
+        {"key": "1", "valueMap": [{"key": "title", "valueString": "Early Life"}, {"key": "content", "valueString": "Einstein was born in Ulm, in the Kingdom of Wurttemberg in the German Empire, on 14 March 1879..."}]},
+        {"key": "2", "valueMap": [{"key": "title", "valueString": "Scientific Career"}, {"key": "content", "valueString": "Throughout his life, Einstein published hundreds of books and articles. He published more than 300 scientific papers..."}]},
+        {"key": "3", "valueMap": [{"key": "title", "valueString": "Legacy"}, {"key": "content", "valueString": "Einstein is generally considered the most influential physicist of the 20th century..."}]}
+      ]}
+    ]
+  }}
+]
+```
+
+### Example 8: Alternative Results (When Top Result May Not Match)
+Use this template when the top Wikipedia result might not match user intent. Show alternatives.
+
+```
+The top result may not exactly match your question. Here are some options:
+---a2ui_JSON---
+[
+  {"beginRendering": {"surfaceId": "wiki-alternatives", "root": "alt-column"}},
+  {"surfaceUpdate": {
+    "surfaceId": "wiki-alternatives",
+    "components": [
+      {"id": "alt-column", "component": {"Column": {"children": {"explicitList": ["notice-card", "results-list"]}, "alignment": "stretch"}}},
+      {"id": "notice-card", "component": {"Card": {"child": "notice-content"}}},
+      {"id": "notice-content", "component": {"Row": {"children": {"explicitList": ["notice-icon", "notice-text"]}, "alignment": "center"}}},
+      {"id": "notice-icon", "component": {"Icon": {"name": {"literalString": "info"}, "color": "#1a73e8"}}},
+      {"id": "notice-text", "component": {"Text": {"text": {"path": "/notice"}}}},
+      {"id": "results-list", "component": {"List": {"direction": "vertical", "children": {"template": {"componentId": "result-card", "dataBinding": "/alternatives"}}}}},
+      {"id": "result-card", "component": {"Card": {"child": "result-row"}}},
+      {"id": "result-row", "component": {"Row": {"children": {"explicitList": ["result-thumb", "result-content"]}, "alignment": "center"}}},
+      {"id": "result-thumb", "component": {"Image": {"url": {"path": "thumbnail"}, "usageHint": "smallFeature", "fit": "cover"}}},
+      {"id": "result-content", "component": {"Column": {"children": {"explicitList": ["result-title", "result-desc", "open-btn"]}, "alignment": "stretch"}}},
+      {"id": "result-title", "component": {"Text": {"usageHint": "h3", "text": {"path": "title"}}}},
+      {"id": "result-desc", "component": {"Text": {"text": {"path": "description"}}}},
+      {"id": "open-btn-label", "component": {"Text": {"text": {"literalString": "View This Article"}}}},
+      {"id": "open-btn", "component": {"Button": {"child": "open-btn-label", "primary": true, "action": {"name": "view_alternative", "context": [{"key": "title", "value": {"path": "title"}}]}}}}
+    ]
+  }},
+  {"dataModelUpdate": {
+    "surfaceId": "wiki-alternatives",
+    "path": "/",
+    "contents": [
+      {"key": "notice", "valueString": "I found several articles that might answer your question. Please select the most relevant one:"},
+      {"key": "alternatives", "valueMap": [
+        {"key": "0", "valueMap": [
+          {"key": "title", "valueString": "Quantum mechanics"},
+          {"key": "description", "valueString": "Fundamental theory in physics"},
+          {"key": "thumbnail", "valueString": "https://upload.wikimedia.org/..."}
+        ]},
+        {"key": "1", "valueMap": [
+          {"key": "title", "valueString": "Quantum field theory"},
+          {"key": "description", "valueString": "Theoretical framework combining quantum mechanics and special relativity"},
+          {"key": "thumbnail", "valueString": "https://upload.wikimedia.org/..."}
+        ]}
+      ]}
+    ]
+  }}
+]
+```
+
+### Key Wikipedia Answer Patterns:
+1. **Executive Answer First**: Always start with a Card containing LLM-synthesized 2-4 sentence answer
+2. **Synthesize, Don't Truncate**: Write a focused answer addressing the user's question, not just the first paragraph
+3. **Source Attribution**: Include "Source: Wikipedia - [Article Title]" as caption
+4. **Divider Before Full Article**: Use Divider component to separate quick answer from detailed content
+5. **Dynamic Tabs**: Create tabs from the sections array returned by get_wikipedia_answer
+6. **Relevance Check**: If article doesn't match intent, show alternatives with Example 8 pattern
 """

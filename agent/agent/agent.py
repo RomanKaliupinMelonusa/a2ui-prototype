@@ -34,6 +34,7 @@ from agent.tools.wikipedia_tools import (
     search_wikipedia,
     get_article_summary,
     get_article_sections,
+    get_wikipedia_answer,
 )
 
 logger = logging.getLogger(__name__)
@@ -99,6 +100,7 @@ class DemoAgent:
             tools=[
                 get_demo_info,
                 get_component_catalog,
+                get_wikipedia_answer,  # Primary tool for Wikipedia questions
                 search_wikipedia,
                 get_article_summary,
                 get_article_sections,
@@ -165,6 +167,8 @@ class DemoAgent:
                     content = "\n".join(
                         p.text for p in event.content.parts if p.text
                     )
+                    # Log the first 500 chars of the response for debugging
+                    logger.info(f"LLM final response (first 500 chars): {content[:500]}...")
                     yield {"is_task_complete": True, "content": content}
                 else:
                     yield {"is_task_complete": True, "content": "No response generated."}

@@ -13,6 +13,7 @@ dependencies = [
     "litellm",
     "httpx>=0.27.0",
     "a2ui-agent",
+    "wikipedia-api>=0.9.0",
 ]
 
 [project.optional-dependencies]
